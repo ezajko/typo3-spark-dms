@@ -46,4 +46,14 @@ defined('TYPO3') or die();
         ['source' => 'EXT:spark_dms/Resources/Public/Icons/Document.svg']
     );
 
+    // Allow GET frontend filters without cHash errors
+    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = 'tx_sparkdms_pi1[filter]';
+    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = 'tx_sparkdms_pi1[filter][search]';
+    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = 'tx_sparkdms_pi1[filter][category]';
+    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = 'tx_sparkdms_pi1[filter][type]';
+    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = 'tx_sparkdms_pi1[filter][year]';
+    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = 'tx_sparkdms_pi1[__referrer]';
+    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = 'tx_sparkdms_pi1[__trustedProperties]';
+    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = 'tx_sparkdms_pi1[currentPage]';
+
 })();
