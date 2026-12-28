@@ -164,7 +164,7 @@ class ImportDocumentCommand extends Command
         // Get PID from option or site settings
         $pid = $this->resolvePid($input->getOption('pid'));
         if ($pid <= 0) {
-            $io->error('Could not determine storage PID. Use --pid option or configure sparkdms.storagePid in site settings.');
+            $io->error('Could not determine storage PID. Use --pid option or configure sparkdms.recordStoragePid in site settings.');
             return Command::FAILURE;
         }
 
@@ -396,7 +396,7 @@ class ImportDocumentCommand extends Command
             $sites = $this->siteFinder->getAllSites();
             foreach ($sites as $site) {
                 $settings = $site->getSettings();
-                $storagePid = $settings->get('sparkdms.storagePid', 0);
+                $storagePid = $settings->get('sparkdms.recordStoragePid', 0);
                 if ($storagePid > 0) {
                     return (int)$storagePid;
                 }
