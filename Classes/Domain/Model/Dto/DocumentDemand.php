@@ -40,6 +40,13 @@ class DocumentDemand
      */
     protected array $allowedTypes = [];
 
+    /**
+     * Explicitly selected document UIDs (from FlexForm).
+     * If set, only these documents are returned.
+     * @var int[]
+     */
+    protected array $selectedDocumentUids = [];
+
     public function getSearch(): string
     {
         return $this->search;
@@ -154,5 +161,23 @@ class DocumentDemand
     public function setAllowedTypes(array $allowedTypes): void
     {
         $this->allowedTypes = $allowedTypes;
+    }
+
+    /**
+     * Get explicitly selected document UIDs (from FlexForm)
+     * @return int[]
+     */
+    public function getSelectedDocumentUids(): array
+    {
+        return $this->selectedDocumentUids;
+    }
+
+    /**
+     * Set explicitly selected document UIDs (from FlexForm)
+     * @param int[] $selectedDocumentUids
+     */
+    public function setSelectedDocumentUids(array $selectedDocumentUids): void
+    {
+        $this->selectedDocumentUids = $selectedDocumentUids;
     }
 }

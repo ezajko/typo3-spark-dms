@@ -91,7 +91,11 @@ class DocumentRepository extends Repository
         }
 
         // Apply constraints
-        if (!empty($constraints)) {
+        $selectedDocumentUids = $demand->getSelectedDocumentUids();
+        if (!empty($selectedDocumentUids)) {
+            // Explicit selection overrides all other filters
+            $query->matching($query->in('uid', $selectedDocumentUids));
+        } elseif (!empty($constraints)) {
             $query->matching($query->logicalAnd(...$constraints));
         }
 

@@ -87,6 +87,22 @@ class DocumentController extends ActionController
         // 3. Read FlexForm Constraints (settings.filter.*)
         $filterSettings = $this->settings['filter'] ?? [];
         
+        // Explicitly selected documents (overrides filters)
+        $selectedDocumentsStr = trim((string)($filterSettings['selectedDocuments'] ?? ''));
+        $selectedDocumentUids = [];
+        if ($selectedDocumentsStr !== '') {
+            foreach (explode(',', $selectedDocumentsStr) as $selectedDocument) {
+                $selectedDocument = trim($selectedDocument);
+                if ($selectedDocument !== '' && preg_match('/(\d+)$/', $selectedDocument, $matches)) {
+                    $selectedDocumentUids[] = (int)$matches[1];
+                }
+            }
+            $selectedDocumentUids = array_values(array_unique(array_filter($selectedDocumentUids)));
+        }
+        if ($selectedDocumentUids !== []) {
+            $demand->setSelectedDocumentUids($selectedDocumentUids);
+        }
+        
         // Allowed Types (Constraints)
         $allowedTypeUids = [];
         $documentTypesStr = $filterSettings['documentTypes'] ?? '';
