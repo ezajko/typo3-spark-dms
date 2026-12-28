@@ -27,6 +27,7 @@ class DocumentVersionRepository extends Repository
     {
         $query = $this->createQuery();
         $query->getQuerySettings()->setRespectStoragePage(false);
+        $query->getQuerySettings()->setRespectSysLanguage(false);
         
         $query->matching(
             $query->equals('document', $documentUid)
