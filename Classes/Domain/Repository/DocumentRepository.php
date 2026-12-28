@@ -184,8 +184,8 @@ class DocumentRepository extends Repository
         $uniqueYears = [];
         foreach ($years as $row) {
             $year = (int)date('Y', (int)$row['document_date']);
-            if ($year > 0 && !in_array($year, $uniqueYears, true)) {
-                $uniqueYears[] = $year;
+            if ($year > 0) {
+                $uniqueYears[$year] = $year;
             }
         }
         
