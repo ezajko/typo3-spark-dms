@@ -46,9 +46,6 @@ plugin.tx_sparkdms_pi2 {
         partialRootPaths.1 = {$plugin.tx_sparkdms_pi1.view.partialRootPath}
         layoutRootPaths.0 = EXT:spark_dms/Resources/Private/Layouts/
         layoutRootPaths.1 = {$plugin.tx_sparkdms_pi1.view.layoutRootPath}
-        
-        # Share Namespace to allow processing links from Pi1 correctly
-        pluginNamespace = tx_sparkdms_pi1
     }
     persistence {
         storagePid = {$plugin.tx_sparkdms_pi1.persistence.storagePid}
