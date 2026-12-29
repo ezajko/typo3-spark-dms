@@ -110,6 +110,10 @@
             </trans-unit>
 
             <!-- Filter Form -->
+            <trans-unit id="filter.title">
+                <source>Filter</source>
+                <target>Filter</target>
+            </trans-unit>
             <trans-unit id="filter.search">
                 <source>Search</source>
                 <target>Pretraga</target>

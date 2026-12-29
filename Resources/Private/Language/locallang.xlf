@@ -85,6 +85,9 @@
             </trans-unit>
 
             <!-- Filter Form -->
+            <trans-unit id="filter.title">
+                <source>Filter</source>
+            </trans-unit>
             <trans-unit id="filter.search">
                 <source>Search</source>
             </trans-unit>

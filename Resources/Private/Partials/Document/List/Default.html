@@ -1,7 +1,7 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
 <f:comment><!--
     Default List View for Documents
-    Spark Design System table layout.
+    Spark Design System table layout (desktop) and stacked rows (mobile).
 
     Author: Ernedin Zajko <ezajko@root.ba>
 --></f:comment>
@@ -19,7 +19,60 @@
 <div class="spark-dms-list spark-dms-list--default">
     <f:if condition="{paginator.paginatedItems}">
         <f:then>
-            <div class="table-responsive">
+            <!-- Mobile stacked rows -->
+            <div class="d-md-none">
+                <f:for each="{paginator.paginatedItems}" as="document">
+                    <div class="py-3 border-bottom">
+                        <div class="d-flex align-items-start justify-content-between gap-3">
+                            <div style="min-width: 0;">
+                                <f:if condition="{detailPid}">
+                                    <f:then>
+                                        <f:link.action action="show" pluginName="Pi2"
+                                            arguments="{document: document}" pageUid="{detailPid}"
+                                            class="text-decoration-none fw-bold text-body d-block mb-1 text-break">
+                                            <i class="bi bi-file-earmark-text me-2 text-primary" aria-hidden="true"></i>
+                                            {document.title}
+                                        </f:link.action>
+                                    </f:then>
+                                    <f:else>
+                                        <span class="fw-bold text-body d-block mb-1 text-break">
+                                            <i class="bi bi-file-earmark-text me-2 text-primary" aria-hidden="true"></i>
+                                            {document.title}
+                                        </span>
+                                    </f:else>
+                                </f:if>
+                                <f:if condition="{document.registryNumber}">
+                                    <small class="text-muted d-block mb-2">
+                                        <f:translate key="list.registry_number" />: {document.registryNumber}
+                                    </small>
+                                </f:if>
+                                <div class="d-flex flex-wrap align-items-center gap-2 small">
+                                    <f:if condition="{document.type}">
+                                        <span class="badge bg-body-tertiary text-body border">{document.type.title}</span>
+                                    </f:if>
+                                    <f:if condition="{document.documentDate}">
+                                        <span class="text-muted">
+                                            <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
+                                            <f:format.date format="d.m.Y">{document.documentDate}</f:format.date>
+                                        </span>
+                                    </f:if>
+                                </div>
+                            </div>
+                            <f:if condition="{document.file}">
+                                <f:link.action action="download" arguments="{document: document}"
+                                    class="btn btn-sm btn-outline-primary flex-shrink-0"
+                                    title="{f:translate(key: 'general.download')}"
+                                    aria-label="{f:translate(key: 'general.download')}">
+                                    <i class="bi bi-download" aria-hidden="true"></i>
+                                </f:link.action>
+                            </f:if>
+                        </div>
+                    </div>
+                </f:for>
+            </div>
+
+            <!-- Desktop table -->
+            <div class="table-responsive d-none d-md-block">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
                         <tr>
@@ -45,13 +98,13 @@
                                         <f:then>
                                             <f:link.action action="show" pluginName="Pi2"
                                                 arguments="{document: document}" pageUid="{detailPid}"
-                                                class="text-decoration-none fw-bold text-dark d-block mb-1">
+                                                class="text-decoration-none fw-bold text-body d-block mb-1">
                                                 <i class="bi bi-file-earmark-text me-2 text-primary" aria-hidden="true"></i>
                                                 {document.title}
                                             </f:link.action>
                                         </f:then>
                                         <f:else>
-                                            <span class="fw-bold text-dark d-block mb-1">
+                                            <span class="fw-bold text-body d-block mb-1">
                                                 <i class="bi bi-file-earmark-text me-2 text-primary" aria-hidden="true"></i>
                                                 {document.title}
                                             </span>
@@ -65,7 +118,7 @@
                                 </td>
                                 <td>
                                     <f:if condition="{document.type}">
-                                        <span class="badge bg-light text-dark border">{document.type.title}</span>
+                                        <span class="badge bg-body-tertiary text-body border">{document.type.title}</span>
                                     </f:if>
                                 </td>
                                 <td>
