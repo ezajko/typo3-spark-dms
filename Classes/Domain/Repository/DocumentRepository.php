@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace RootBa\SparkDms\Domain\Repository;
 
 use RootBa\SparkDms\Domain\Model\Dto\DocumentDemand;
+use TYPO3\CMS\Core\Database\Connection;
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Extbase\Persistence\QueryInterface;
 use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
 use TYPO3\CMS\Extbase\Persistence\Repository;
@@ -162,6 +164,125 @@ class DocumentRepository extends Repository
 
         return $query->execute();
     }
+    /**
+     * Get available filter options (categories, types, years) for a base demand scope
+     *
+     * @return array{categories: int[], types: int[], years: array<int, int>}
+     */
+    public function findFilterOptions(DocumentDemand $demand): array
+    {
+        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)
+            ->getQueryBuilderForTable('tx_sparkdms_domain_model_document');
+
+        $queryBuilder
+            ->select('d.uid', 'd.type', 'd.document_date')
+            ->from('tx_sparkdms_domain_model_document', 'd')
+            ->where(
+                $queryBuilder->expr()->eq('d.deleted', 0),
+                $queryBuilder->expr()->eq('d.hidden', 0)
+            );
+
+        $selectedDocumentUids = $demand->getSelectedDocumentUids();
+        if (!empty($selectedDocumentUids)) {
+            $queryBuilder->andWhere(
+                $queryBuilder->expr()->in(
+                    'd.uid',
+                    $queryBuilder->createNamedParameter($selectedDocumentUids, Connection::PARAM_INT_ARRAY)
+                )
+            );
+        } else {
+            $allowedTypes = $demand->getAllowedTypes();
+            if (!empty($allowedTypes)) {
+                $queryBuilder->andWhere(
+                    $queryBuilder->expr()->in(
+                        'd.type',
+                        $queryBuilder->createNamedParameter($allowedTypes, Connection::PARAM_INT_ARRAY)
+                    )
+                );
+            }
+            $allowedCategories = $demand->getAllowedCategories();
+            if (!empty($allowedCategories)) {
+                $queryBuilder->innerJoin(
+                    'd',
+                    'tx_sparkdms_documentcategory_mm',
+                    'mm',
+                    'mm.uid_local = d.uid'
+                );
+                $queryBuilder->andWhere(
+                    $queryBuilder->expr()->in(
+                        'mm.uid_foreign',
+                        $queryBuilder->createNamedParameter($allowedCategories, Connection::PARAM_INT_ARRAY)
+                    )
+                );
+            }
+            if ($demand->getDateFrom() !== null) {
+                $queryBuilder->andWhere(
+                    $queryBuilder->expr()->gte(
+                        'd.document_date',
+                        $queryBuilder->createNamedParameter($demand->getDateFrom()->getTimestamp(), Connection::PARAM_INT)
+                    )
+                );
+            }
+            if ($demand->getDateTo() !== null) {
+                $queryBuilder->andWhere(
+                    $queryBuilder->expr()->lte(
+                        'd.document_date',
+                        $queryBuilder->createNamedParameter($demand->getDateTo()->getTimestamp(), Connection::PARAM_INT)
+                    )
+                );
+            }
+        }
+
+        $queryBuilder->groupBy('d.uid', 'd.type', 'd.document_date');
+        $rows = $queryBuilder->executeQuery()->fetchAllAssociative();
+
+        $typeUids = [];
+        $years = [];
+        $documentUids = [];
+        foreach ($rows as $row) {
+            $documentUids[] = (int)$row['uid'];
+            $typeUid = (int)$row['type'];
+            if ($typeUid > 0) {
+                $typeUids[$typeUid] = $typeUid;
+            }
+            $year = (int)date('Y', (int)$row['document_date']);
+            if ($year > 0) {
+                $years[$year] = $year;
+            }
+        }
+        krsort($years);
+
+        $categoryUids = [];
+        if ($documentUids !== []) {
+            $mmQueryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)
+                ->getQueryBuilderForTable('tx_sparkdms_documentcategory_mm');
+            $categoryRows = $mmQueryBuilder
+                ->select('uid_foreign')
+                ->distinct()
+                ->from('tx_sparkdms_documentcategory_mm')
+                ->where(
+                    $mmQueryBuilder->expr()->in(
+                        'uid_local',
+                        $mmQueryBuilder->createNamedParameter($documentUids, Connection::PARAM_INT_ARRAY)
+                    )
+                )
+                ->executeQuery()
+                ->fetchFirstColumn();
+            foreach ($categoryRows as $categoryUid) {
+                $categoryUid = (int)$categoryUid;
+                if ($categoryUid > 0) {
+                    $categoryUids[$categoryUid] = $categoryUid;
+                }
+            }
+        }
+
+        return [
+            'categories' => array_values($categoryUids),
+            'types' => array_values($typeUids),
+            'years' => $years,
+        ];
+    }
+
     /**
      * Get all unique years from documentDate for filtering
      * 

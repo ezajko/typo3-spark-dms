@@ -225,25 +225,45 @@ class DocumentController extends ActionController
         $this->view->assign('detailPid', $detailPid);
         $this->view->assign('urlService', $this->documentUrlService);
         
-        // Frontend Filter: Pass available categories and types (if filter is enabled)
+        // Frontend Filter: Pass available categories, types and years (if filter is enabled)
         if (!empty($viewSettings['frontEndFilter'])) {
-            // Get available categories (either all or restricted by FlexForm)
-            if (!empty($allowedCategoryUids)) {
-                $availableCategories = $this->documentCategoryRepository->findBy(['uid' => $allowedCategoryUids]);
+            $optionDemand = new DocumentDemand();
+            if (!empty($selectedDocumentUids)) {
+                $optionDemand->setSelectedDocumentUids($selectedDocumentUids);
             } else {
-                $availableCategories = $this->documentCategoryRepository->findAll();
+                if (!empty($allowedTypeUids)) {
+                    $optionDemand->setAllowedTypes(array_values($allowedTypeUids));
+                }
+                if (!empty($allowedCategoryUids)) {
+                    $optionDemand->setAllowedCategories(array_values($allowedCategoryUids));
+                }
+                if ($flexDateFrom > 0) {
+                    $optionDemand->setDateFrom(new \DateTime('@' . $flexDateFrom));
+                }
+                if ($flexDateTo > 0) {
+                    $optionDemand->setDateTo(new \DateTime('@' . $flexDateTo));
+                }
             }
-            
-            // Get available types (either all or restricted by FlexForm)
-            if (!empty($allowedTypeUids)) {
-                $availableTypes = $this->documentTypeRepository->findBy(['uid' => $allowedTypeUids]);
-            } else {
-                $availableTypes = $this->documentTypeRepository->findAll();
+
+            $filterOptions = $this->documentRepository->findFilterOptions($optionDemand);
+
+            $availableCategories = [];
+            foreach ($this->documentCategoryRepository->findAll() as $category) {
+                if (in_array($category->getUid(), $filterOptions['categories'], true)) {
+                    $availableCategories[] = $category;
+                }
             }
-            
+
+            $availableTypes = [];
+            foreach ($this->documentTypeRepository->findAll() as $type) {
+                if (in_array($type->getUid(), $filterOptions['types'], true)) {
+                    $availableTypes[] = $type;
+                }
+            }
+
             $this->view->assign('availableCategories', $availableCategories);
             $this->view->assign('availableTypes', $availableTypes);
-            $this->view->assign('availableYears', $this->documentRepository->findAllYears());
+            $this->view->assign('availableYears', $filterOptions['years']);
         }
 
         return $this->htmlResponse();
