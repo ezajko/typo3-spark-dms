@@ -74,6 +74,9 @@
             <trans-unit id="detail.related_documents">
                 <source>Related Documents</source>
             </trans-unit>
+            <trans-unit id="detail.metadata">
+                <source>Metadata</source>
+            </trans-unit>
             <trans-unit id="detail.protected">
                 <source>Protected</source>
             </trans-unit>

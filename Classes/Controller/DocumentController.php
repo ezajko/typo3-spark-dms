@@ -11,6 +11,7 @@ use RootBa\SparkDms\Domain\Repository\DocumentRepository;
 use RootBa\SparkDms\Domain\Repository\DocumentVersionRepository;
 use RootBa\SparkDms\Domain\Repository\DocumentCategoryRepository;
 use RootBa\SparkDms\Domain\Repository\DocumentTypeRepository;
+use RootBa\SparkDms\PageTitle\DocumentPageTitleProvider;
 use RootBa\SparkDms\Service\DocumentUrlService;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -30,6 +31,7 @@ class DocumentController extends ActionController
         protected readonly DocumentCategoryRepository $documentCategoryRepository,
         protected readonly DocumentTypeRepository $documentTypeRepository,
         protected readonly DocumentUrlService $documentUrlService,
+        protected readonly DocumentPageTitleProvider $documentPageTitleProvider,
         protected readonly ResponseFactoryInterface $httpResponseFactory,
         protected readonly StreamFactoryInterface $httpStreamFactory,
         protected readonly Context $context
@@ -275,6 +277,8 @@ class DocumentController extends ActionController
             // Document not found or not provided
             return $this->htmlResponse();
         }
+
+        $this->documentPageTitleProvider->setTitle($document->getTitle());
 
         $this->view->assign('document', $document);
         

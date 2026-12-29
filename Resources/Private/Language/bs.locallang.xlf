@@ -96,6 +96,10 @@
                 <source>Related Documents</source>
                 <target>Povezani dokumenti</target>
             </trans-unit>
+            <trans-unit id="detail.metadata">
+                <source>Metadata</source>
+                <target>Metapodaci</target>
+            </trans-unit>
             <trans-unit id="detail.protected">
                 <source>Protected</source>
                 <target>Zaštićeno</target>

@@ -1,4 +1,11 @@
 
+config.pageTitleProviders {
+    spark_dms {
+        provider = RootBa\SparkDms\PageTitle\DocumentPageTitleProvider
+        before = record,seo
+    }
+}
+
 plugin.tx_sparkdms_pi1 {
     view {
         templateRootPaths.0 = EXT:spark_dms/Resources/Private/Templates/
